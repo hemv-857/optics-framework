@@ -32,13 +32,15 @@ def _format_keyword_sig(info: KeywordInfo) -> str:
             default = p.default if p.default is not None else ""
             # Always display the default, even when None/empty, matching describe()
             parts.append(f"{p.name}={default}" if default != "" else p.name)
-    # Add store_as=<name> when the keyword returns a value, matching describe()
     keyword_name = info.keyword
     if parts:
-        sig = f"{keyword_name}({', '.join(parts)})"
+        # Add store_as=<name> inside the parentheses if the keyword returns a value
         if info.returns:
-            sig += ", store_as=<name>"
-        return sig
+            parts.append("store_as=<name>")
+        return f"{keyword_name}({', '.join(parts)})"
+    # No parameters keyword - still include store_as if the keyword returns a value
+    if info.returns:
+        return f"{keyword_name}(store_as=<name>)"
     return keyword_name
 
 
